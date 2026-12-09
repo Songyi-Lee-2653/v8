@@ -364,9 +364,9 @@
   <canvas id="tmInputCanvas" width="224" height="224" style="display:none;"></canvas>
 
   <script>
-    const MODEL_URL = "./";
-    const CONFIDENCE_THRESHOLD = 0.7;
-    const SYMMETRY_PASS_RATIO = 85;
+    const MODEL_URL = "./"; // 같은 폴더에 있는 model.json, metadata.json 위치
+    const CONFIDENCE_THRESHOLD = 0.7; // AI 확신도가 70%(0.7) 이하이면 '잘 모르겠어요'로 보류
+    const SYMMETRY_PASS_RATIO = 85; // 그래픽스 대칭 검사에서 85% 이상 겹치면 대칭으로 인정
 
     let model = null;
     let classLabels = [];
@@ -407,6 +407,7 @@
       return `${d}° (기울어짐)`;
     }
 
+    // 웹페이지가 열릴 때 같은 폴더의 model.json과 metadata.json을 브라우저로 불러오는 함수
     async function initModel() {
       const statusEl = document.getElementById("modelStatus");
       try {
@@ -641,6 +642,7 @@
       return Math.round((sumScore / validCount) * 100);
     }
 
+    // 도형의 선 픽셀을 추출해 무게중심 기준으로 0도~179도 대칭축과 180도 회전 일치율(%)을 계산하는 함수
     function computePixelSymmetry(canvasEl) {
       const W = canvasEl.width;
       const H = canvasEl.height;
@@ -920,6 +922,7 @@
     // =========================================================================
     // 5. 실제 티처블머신 모델(model.predict) + 전 방향 대칭 검사 실행
     // =========================================================================
+    // 캔버스 그림을 224x224로 변환해 AI로 도형 이름을 추측하고, 그래픽스 대칭 검사를 함께 실행하는 함수
     async function analyzeAll() {
       const sym = computePixelSymmetry(drawCanvas);
       lastSymResult = sym;
