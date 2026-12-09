@@ -364,10 +364,12 @@
   <canvas id="tmInputCanvas" width="224" height="224" style="display:none;"></canvas>
 
   <script>
-    const MODEL_URL = "./"; // 같은 폴더에 있는 model.json, metadata.json 위치
-    const CONFIDENCE_THRESHOLD = 0.7; // AI 확신도가 70%(0.7) 이하이면 '잘 모르겠어요'로 보류
-    const SYMMETRY_PASS_RATIO = 85; // 그래픽스 대칭 검사에서 85% 이상 겹치면 대칭으로 인정
-
+    // 같은 폴더의 티처블머신 모델 파일(./model.json 등)을 불러옴
+    const MODEL_URL = "./"; 
+   // AI 확신도가 70%(0.7) 이하이면 '잘 모르겠어요'로 보류
+    const CONFIDENCE_THRESHOLD = 0.7; 
+    // 그래픽스 대칭 검사에서 85% 이상 겹치면 대칭으로 인정
+    const SYMMETRY_PASS_RATIO = 85; 
     let model = null;
     let classLabels = [];
     let webcam = null;
@@ -408,6 +410,7 @@
     }
 
     // 웹페이지가 열릴 때 같은 폴더의 model.json과 metadata.json을 브라우저로 불러오는 함수
+    // 8개 도형 클래스 목록을 읽어 화면의 확률 막대 UI를 준비하는 함수
     async function initModel() {
       const statusEl = document.getElementById("modelStatus");
       try {
@@ -943,6 +946,7 @@
       tmCtx.fillRect(0, 0, 224, 224);
       tmCtx.drawImage(drawCanvas, 0, 0, 224, 224);
 
+      // 8개 도형별 확률 막대를 갱신하면서 가장 높은 확률(bestProb)과 도형 이름(bestLabel)을 찾음
       const predictions = await model.predict(tmCanvas);
       let bestLabel = "";
       let bestProb = 0;
@@ -979,6 +983,7 @@
         `${formatAngleLabel(sym.bestAngle)} · 일치율 ${sym.bestLineScore}%`;
     }
 
+    //그래픽스 계산 결과(sym)의 선대칭·점대칭 일치율을 기준값(85%)과 비교해 수치와 최종 대칭 판정 문구(선대칭/점대칭/모두 대칭/비대칭)를 화면에 출력하는 함수
     function updateGraphicsUI(sym) {
       const items = [
         {
@@ -1036,6 +1041,7 @@
       }
     }
 
+    //AI 최고 확률(maxProb)을 기준값(0.7)과 비교해 70% 이하이면 판정을 보류하고, 초과하면 추측 도형 이름과 교과서 대칭 사전의 해당 행을 노란색으로 강조 표시하는 함수
     function updateAIBannerUI(korShapeName, maxProb, rawLabel) {
       const titleEl = document.getElementById("aiResultTitle");
       const descEl = document.getElementById("aiResultDesc");
